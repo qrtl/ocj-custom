@@ -13,6 +13,8 @@ class ResPartner(models.Model):
             ("individual", "Individual"),
             ("veterinary_hospital", "Veterinary Hospital"),
         ],
+        default="hospital",
+        required=True,
         help="Category of the customer: hospital, dealer, individual or "
         "veterinary hospital. Delivered to navi in flow as the customer "
         "kind of the customer master.",
