@@ -20,6 +20,11 @@ Each status carries:
 - a **default** flag so newly created lots/serials receive a status
   automatically.
 
+A stock move can also carry a quality status: the status its units are
+requested in (on a delivery) or expected in (on a receipt). Moves of the same
+product with different statuses are not merged. The status on a move does not
+change the status of the serial/lot numbers it receives or delivers.
+
 The status is informational on its own. It is intended as a foundation for
 features that act on it — for example restricting whether stock with a given
 quality status can be shipped, or automating status transitions on receipt and

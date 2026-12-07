@@ -40,15 +40,21 @@ deployment (for example through a company-specific data module).
 
 Each status carries:
 
--  a **major category** used as the aggregation axis for inventory and
-   accounting reports;
--  a **shippability** flag (shippable / conditional / not shippable)
-   shown with a colour in the list;
--  an optional **shippability note** for qualifiers such as *ship
-   A-grade first* or *repair vendor only*;
--  a **shipping priority** for ordering shippable stock; and
--  a **default** flag so newly created lots/serials receive a status
-   automatically.
+- a **major category** used as the aggregation axis for inventory and
+  accounting reports;
+- a **shippability** flag (shippable / conditional / not shippable)
+  shown with a colour in the list;
+- an optional **shippability note** for qualifiers such as *ship A-grade
+  first* or *repair vendor only*;
+- a **shipping priority** for ordering shippable stock; and
+- a **default** flag so newly created lots/serials receive a status
+  automatically.
+
+A stock move can also carry a quality status: the status its units are
+requested in (on a delivery) or expected in (on a receipt). Moves of the
+same product with different statuses are not merged. The status on a
+move does not change the status of the serial/lot numbers it receives or
+delivers.
 
 The status is informational on its own. It is intended as a foundation
 for features that act on it — for example restricting whether stock with
@@ -85,6 +91,12 @@ To assign a quality status to a lot/serial number:
 
 The status is also available as a column and as a *Group By* option in
 the lot/serial number and quant lists.
+
+To request or announce a quality status on a transfer:
+
+1. Open the transfer and set **Quality Status** on the operation line.
+2. To ask for different statuses of one product, enter one line per
+   status. The lines stay separate when the transfer is confirmed.
 
 Bug Tracker
 ===========

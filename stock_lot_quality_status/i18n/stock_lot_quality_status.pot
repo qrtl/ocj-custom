@@ -139,6 +139,7 @@ msgstr ""
 
 #. module: stock_lot_quality_status
 #: model:ir.model.fields,field_description:stock_lot_quality_status.field_stock_lot__quality_status_id
+#: model:ir.model.fields,field_description:stock_lot_quality_status.field_stock_move__quality_status_id
 #: model:ir.model.fields,field_description:stock_lot_quality_status.field_stock_quant__quality_status_id
 #: model_terms:ir.ui.view,arch_db:stock_lot_quality_status.quant_search_view
 #: model_terms:ir.ui.view,arch_db:stock_lot_quality_status.search_product_lot_filter
@@ -155,6 +156,11 @@ msgstr ""
 #: model:ir.model.fields,help:stock_lot_quality_status.field_stock_lot__quality_status_id
 #: model:ir.model.fields,help:stock_lot_quality_status.field_stock_quant__quality_status_id
 msgid "Quality status of this serial/lot number."
+msgstr ""
+
+#. module: stock_lot_quality_status
+#: model:ir.model.fields,help:stock_lot_quality_status.field_stock_move__quality_status_id
+msgid "Quality status the units of this move are requested or expected in."
 msgstr ""
 
 #. module: stock_lot_quality_status

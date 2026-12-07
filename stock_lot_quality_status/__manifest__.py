@@ -15,6 +15,7 @@
         "security/ir.model.access.csv",
         "views/stock_lot_quality_status_views.xml",
         "views/stock_lot_views.xml",
+        "views/stock_picking_views.xml",
         "views/stock_quant_views.xml",
     ],
 }

@@ -390,12 +390,17 @@ deployment (for example through a company-specific data module).</p>
 accounting reports;</li>
 <li>a <strong>shippability</strong> flag (shippable / conditional / not shippable)
 shown with a colour in the list;</li>
-<li>an optional <strong>shippability note</strong> for qualifiers such as <em>ship
-A-grade first</em> or <em>repair vendor only</em>;</li>
+<li>an optional <strong>shippability note</strong> for qualifiers such as <em>ship A-grade
+first</em> or <em>repair vendor only</em>;</li>
 <li>a <strong>shipping priority</strong> for ordering shippable stock; and</li>
 <li>a <strong>default</strong> flag so newly created lots/serials receive a status
 automatically.</li>
 </ul>
+<p>A stock move can also carry a quality status: the status its units are
+requested in (on a delivery) or expected in (on a receipt). Moves of the
+same product with different statuses are not merged. The status on a
+move does not change the status of the serial/lot numbers it receives or
+delivers.</p>
 <p>The status is informational on its own. It is intended as a foundation
 for features that act on it — for example restricting whether stock with
 a given quality status can be shipped, or automating status transitions
@@ -436,6 +441,12 @@ Numbers</em>).</li>
 </ol>
 <p>The status is also available as a column and as a <em>Group By</em> option in
 the lot/serial number and quant lists.</p>
+<p>To request or announce a quality status on a transfer:</p>
+<ol class="arabic simple">
+<li>Open the transfer and set <strong>Quality Status</strong> on the operation line.</li>
+<li>To ask for different statuses of one product, enter one line per
+status. The lines stay separate when the transfer is confirmed.</li>
+</ol>
 </div>
 <div class="section" id="bug-tracker">
 <h2><a class="toc-backref" href="#toc-entry-2">Bug Tracker</a></h2>

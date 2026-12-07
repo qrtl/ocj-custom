@@ -3,6 +3,7 @@
 
 import psycopg2
 
+from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase
 from odoo.tools import mute_logger
@@ -71,3 +72,45 @@ class TestQualityStatus(TransactionCase):
         # status still referenced by a lot raises an integrity error.
         with self.assertRaises(psycopg2.IntegrityError), self.cr.savepoint():
             self.status.unlink()
+
+    def test_move_merge_by_status(self):
+        # Lines of one product with different statuses stay separate moves, and
+        # a quantity decrease without a status still reduces its move.
+        picking_type = (
+            self.env["stock.warehouse"]
+            .search([("company_id", "=", self.env.company.id)], limit=1)
+            .out_type_id
+        )
+        locations = {
+            "location_id": picking_type.default_location_src_id.id,
+            "location_dest_id": self.env.ref("stock.stock_location_customers").id,
+        }
+        move_vals = {"product_id": self.product.id, **locations}
+
+        def create_picking(*statuses):
+            picking = self.env["stock.picking"].create(
+                {
+                    "picking_type_id": picking_type.id,
+                    **locations,
+                    "move_ids": [
+                        Command.create(
+                            {
+                                **move_vals,
+                                "product_uom_qty": 2,
+                                "quality_status_id": status,
+                            }
+                        )
+                        for status in statuses
+                    ],
+                }
+            )
+            picking.action_confirm()
+            return picking
+
+        picking = create_picking(self.status.id, False, False)
+        self.assertEqual(sorted(picking.move_ids.mapped("product_uom_qty")), [2.0, 4.0])
+        picking = create_picking(self.status.id)
+        self.env["stock.move"].create(
+            {**move_vals, "product_uom_qty": -1, "picking_id": picking.id}
+        )._action_confirm()
+        self.assertEqual(picking.move_ids.mapped("product_uom_qty"), [1.0])

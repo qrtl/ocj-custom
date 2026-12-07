@@ -140,6 +140,7 @@ msgstr "出荷可能な区分の中でのピッキング順（小さいほど先
 
 #. module: stock_lot_quality_status
 #: model:ir.model.fields,field_description:stock_lot_quality_status.field_stock_lot__quality_status_id
+#: model:ir.model.fields,field_description:stock_lot_quality_status.field_stock_move__quality_status_id
 #: model:ir.model.fields,field_description:stock_lot_quality_status.field_stock_quant__quality_status_id
 #: model_terms:ir.ui.view,arch_db:stock_lot_quality_status.quant_search_view
 #: model_terms:ir.ui.view,arch_db:stock_lot_quality_status.search_product_lot_filter
@@ -157,6 +158,11 @@ msgstr "品質区分"
 #: model:ir.model.fields,help:stock_lot_quality_status.field_stock_quant__quality_status_id
 msgid "Quality status of this serial/lot number."
 msgstr "このシリアル/ロット番号の品質区分。"
+
+#. module: stock_lot_quality_status
+#: model:ir.model.fields,help:stock_lot_quality_status.field_stock_move__quality_status_id
+msgid "Quality status the units of this move are requested or expected in."
+msgstr "この在庫移動で指定する、または入荷を見込む品質区分。"
 
 #. module: stock_lot_quality_status
 #: model_terms:ir.actions.act_window,help:stock_lot_quality_status.stock_lot_quality_status_action

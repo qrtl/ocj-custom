@@ -17,3 +17,9 @@ To assign a quality status to a lot/serial number:
 
 The status is also available as a column and as a *Group By* option in the lot/serial
 number and quant lists.
+
+To request or announce a quality status on a transfer:
+
+1. Open the transfer and set **Quality Status** on the operation line.
+2. To ask for different statuses of one product, enter one line per status. The
+   lines stay separate when the transfer is confirmed.
