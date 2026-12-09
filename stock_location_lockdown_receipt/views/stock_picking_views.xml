@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Quartile (https://www.quartile.co)
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="view_picking_form" model="ir.ui.view">
+        <field name="name">stock.picking.form.lockdown</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//field[@name='location_dest_id'][@groups='stock.group_stock_multi_locations']"
+                position="attributes"
+            >
+                <!-- The locked root stays selectable: putaway rules apply only there. -->
+                <attribute
+                    name="domain"
+                    operation="domain_add"
+                    condition="receipt_root_location_id"
+                >
+                    [('id', 'child_of', receipt_root_location_id)]
+                </attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

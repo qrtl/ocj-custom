@@ -1,0 +1,2 @@
+odoo-addon-base_view_inheritance_extension @ git+https://github.com/qrtl/ocj-oca@19.0#subdirectory=base_view_inheritance_extension
+odoo-addon-stock_location_lockdown @ git+https://github.com/qrtl/ocj-oca@19.0#subdirectory=stock_location_lockdown
