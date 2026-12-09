@@ -11,11 +11,7 @@
                 expr="//field[@name='location_dest_id'][@groups='stock.group_stock_multi_locations']"
                 position="attributes"
             >
-                <attribute
-                    name="domain"
-                    operation="domain_add"
-                    condition="parent.picking_code == 'incoming'"
-                >
+                <attribute name="domain" operation="domain_add">
                     [('block_stock_entrance', '=', False)]
                 </attribute>
             </xpath>
@@ -33,11 +29,7 @@
                 expr="//field[@name='location_dest_id'][@groups='stock.group_stock_multi_locations']"
                 position="attributes"
             >
-                <attribute
-                    name="domain"
-                    operation="domain_add"
-                    condition="picking_code == 'incoming'"
-                >
+                <attribute name="domain" operation="domain_add">
                     [('block_stock_entrance', '=', False)]
                 </attribute>
             </xpath>

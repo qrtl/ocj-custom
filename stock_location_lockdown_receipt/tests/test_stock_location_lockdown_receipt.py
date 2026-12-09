@@ -63,19 +63,14 @@ class TestStockLocationLockdownReceipt(TransactionCase):
         company = {"company_id": self.root.company_id.id}
         detailed = "stock.view_stock_move_line_detailed_operation_tree"
         values = dict(company, picking_location_dest_id=self.root.id)
-        self.assertEqual(
-            self._search(detailed, dict(values, picking_code="incoming")),
-            self.person | self.shelf,
-        )
-        self.assertIn(
-            self.root, self._search(detailed, dict(values, picking_code="internal"))
-        )
         per_move = "stock.view_stock_move_line_operation_tree"
-        for code, expected in (
-            ("incoming", self.person | self.shelf),
-            ("internal", self.root | self.person | self.shelf | self.locked_child),
-        ):
+        for code in ("incoming", "internal"):
+            self.assertEqual(
+                self._search(detailed, dict(values, picking_code=code)),
+                self.person | self.shelf,
+            )
             parent = SimpleNamespace(location_dest_id=self.root.id, picking_code=code)
             self.assertEqual(
-                self._search(per_move, dict(company, parent=parent)), expected
+                self._search(per_move, dict(company, parent=parent)),
+                self.person | self.shelf,
             )
