@@ -19,6 +19,7 @@ class ResPartner(models.Model):
             ("full", "Full Billing"),
             ("partial", "Partial Billing"),
         ],
+        default="partial",
         help="Vendor contract condition for rented equipment: under full "
         "billing the vendor is paid for every month the device is installed, "
         "regardless of the patient's visits; under partial billing only "
@@ -55,5 +56,5 @@ class ResPartner(models.Model):
         # in full would hand a new invoice address the default (prorated).
         return dict(
             super()._get_commercial_values(),
-            **self._convert_fields_to_values(PRORATION_FIELDS),
+            **self._convert_fields_to_values(["billing_scope"] + PRORATION_FIELDS),
         )
