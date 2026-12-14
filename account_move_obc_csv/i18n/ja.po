@@ -272,6 +272,12 @@ msgstr "税"
 #. module: account_move_obc_csv
 #. odoo-python
 #: code:addons/account_move_obc_csv/report/report_account_move_obc_csv.py:0
+msgid "Set the OBC tax category of %(taxes)s, used in %(move)s."
+msgstr "%(move)s で使われている %(taxes)s に、勘定奉行 税区分を設定してください。"
+
+#. module: account_move_obc_csv
+#. odoo-python
+#: code:addons/account_move_obc_csv/report/report_account_move_obc_csv.py:0
 msgid "The journal items of %(journal)s on %(date)s do not balance."
 msgstr "%(journal)s の %(date)s の仕訳明細は、貸借が一致しません。"
 

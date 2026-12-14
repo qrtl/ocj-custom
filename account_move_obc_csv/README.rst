@@ -35,6 +35,13 @@ account, sub-account, department and tax into one OBC entry per journal
 and day. Cost of sales of invoices, and journals set so, make one entry
 dated the last day of the month.
 
+Tax journal items are not exported as rows. The tax amount of an entry
+is split over the journal items it taxes, and each taxed row carries its
+amount before tax and its tax amount, so that OBC books the tax as Odoo
+calculated it. A tax journal item with no taxed journal item, such as
+import consumption tax entered alone, is exported as a row of its own on
+the tax account, with its tax category and the tax as its amount.
+
 The export depends on the report_csv module from OCA.
 
 **Table of contents**
@@ -45,22 +52,21 @@ The export depends on the report_csv module from OCA.
 Configuration
 =============
 
-- Give the accounts the OBC account codes. For an account that stands
-  for an OBC sub-account, join the account code and the sub-account code
-  with a period: ``111.2`` is exported as account ``111``, sub-account
-  ``2``.
-- Set *OBC Department Code* in the analytic accounts that stand for a
-  department. Only income and expense journal items carry a department;
-  the others are exported with the default department code.
-- Set *OBC Tax Category* and *OBC Tax Rate Type* in the tax records. Tax
-  amounts are exported as separate rows on the tax account, with the tax
-  calculation of OBC turned off.
-- In the journals (*Advanced Settings > OBC Export*), tick *Exclude from
-  OBC Export* for the journals that must not reach OBC, and set *OBC
-  Aggregation* to *Per Month* for the journals to sum into one month-end
-  entry, such as the inventory valuation journal.
-- In *Accounting > Configuration > Settings > OBC Export*, set the
-  department code to export for journal items without a department.
+-  Give the accounts the OBC account codes. For an account that stands
+   for an OBC sub-account, join the account code and the sub-account
+   code with a period: ``111.2`` is exported as account ``111``,
+   sub-account ``2``.
+-  Set *OBC Department Code* in the analytic accounts that stand for a
+   department. Only income and expense journal items carry a department;
+   the others are exported with the default department code.
+-  Set *OBC Tax Category* and *OBC Tax Rate Type* in every tax that is
+   used. The export stops on an entry with a tax that has no category.
+-  In the journals (*Advanced Settings > OBC Export*), tick *Exclude
+   from OBC Export* for the journals that must not reach OBC, and set
+   *OBC Aggregation* to *Per Month* for the journals to sum into one
+   month-end entry, such as the inventory valuation journal.
+-  In *Accounting > Configuration > Settings > OBC Export*, set the
+   department code to export for journal items without a department.
 
 Usage
 =====

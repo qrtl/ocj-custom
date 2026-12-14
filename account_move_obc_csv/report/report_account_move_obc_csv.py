@@ -19,8 +19,9 @@ SIDE_COLUMNS = {
     "tax_categ": {"dr": "CSJS203", "cr": "CSJS303"},
     "tax_rate_type": {"dr": "CSJS222", "cr": "CSJS322"},
     "tax_rate": {"dr": "CSJS220", "cr": "CSJS320"},
+    # 1 (from the amount before tax) books the given tax amount; 0 books none.
+    "tax_calc": {"dr": "CSJS206", "cr": "CSJS306"},
 }
-TAX_AUTO_CALC = {"dr": "CSJS206", "cr": "CSJS306"}
 BASE_AMOUNT = {"dr": "CSJS213", "cr": "CSJS313"}
 TAX_AMOUNT = {"dr": "CSJS214", "cr": "CSJS314"}
 
@@ -44,7 +45,7 @@ class AccountMoveObcCsv(models.AbstractModel):
                     SIDE_COLUMNS["tax_categ"],
                     SIDE_COLUMNS["tax_rate_type"],
                     SIDE_COLUMNS["tax_rate"],
-                    TAX_AUTO_CALC,
+                    SIDE_COLUMNS["tax_calc"],
                     BASE_AMOUNT,
                     TAX_AMOUNT,
                 )
@@ -93,17 +94,59 @@ class AccountMoveObcCsv(models.AbstractModel):
         account = line.account_id.with_company(company)
         # "111.2" is account 111, sub-account 2 in OBC.
         account_code, _sep, subaccount_code = (account.code or "").partition(".")
-        tax = line.tax_ids[:1]
+        tax = line.tax_line_id or line.tax_ids[:1]
         return (
-            bool(line.tax_line_id),  # sorts the tax rows last
             account_code,
             subaccount_code,
             department.obc_department_code or company.obc_default_department_code or "",
             # tax_categ '0' means non-taxable (対象外)
             tax.obc_tax_category or "0",
-            tax.obc_tax_rate_type or line.tax_line_id.obc_tax_rate_type or "",
+            tax.obc_tax_rate_type or "",
             tax.amount or "",
+            # A tax journal item exported on its own carries the tax as its amount.
+            1 if tax and not line.tax_line_id else 0,
         )
+
+    @api.model
+    def _get_tax_amounts(self, move):
+        """Return the tax shares of an entry's journal items, and its lone tax items.
+
+        The shares are {taxed journal item: its share of the entry's tax, as a
+        balance}. A tax journal item with no taxed journal item to share it with,
+        such as import consumption tax entered alone, is exported on its own.
+        """
+        res = defaultdict(float)
+        lone_tax_lines = self.env["account.move.line"]
+        currency = move.company_id.currency_id
+        for tax_line in move.line_ids.filtered("tax_line_id"):
+            base_lines = move.line_ids.filtered(
+                lambda x, tax=tax_line.tax_line_id: tax
+                in x.tax_ids._flatten_taxes_and_sort_them()[0]
+            ).sorted(lambda x: abs(x.balance))
+            total = sum(base_lines.mapped("balance"))
+            if currency.is_zero(total):
+                base_lines = self.env["account.move.line"]
+                lone_tax_lines |= tax_line
+            untagged = (base_lines.tax_ids or tax_line.tax_line_id).filtered(
+                lambda x: not x.obc_tax_category
+            )
+            if untagged:
+                raise UserError(
+                    self.env._(
+                        "Set the OBC tax category of %(taxes)s, used in %(move)s.",
+                        taxes=", ".join(untagged.mapped("display_name")),
+                        move=move.display_name,
+                    )
+                )
+            if not base_lines:
+                continue
+            rest = tax_line.balance
+            for base_line in base_lines[:-1]:
+                share = currency.round(tax_line.balance * base_line.balance / total)
+                res[base_line] += share
+                rest -= share
+            res[base_lines[-1]] += rest
+        return res, lone_tax_lines
 
     @api.model
     def _get_remarks(self, export, journal, is_cogs):
@@ -120,24 +163,35 @@ class AccountMoveObcCsv(models.AbstractModel):
         return remarks
 
     def _get_entries(self, export):
-        """Return {entry key: {"dr": {row key: amount}, "cr": {...}}}."""
+        """Return {entry key: {"dr": {row key: [base, tax]}, "cr": {...}}}."""
         entries = defaultdict(
-            lambda: {"dr": defaultdict(float), "cr": defaultdict(float)}
+            lambda: {
+                "dr": defaultdict(lambda: [0.0, 0.0]),
+                "cr": defaultdict(lambda: [0.0, 0.0]),
+            }
         )
-        for line in export.move_ids.line_ids:
-            amount = line.debit or line.credit
-            if amount:
-                drcr = "dr" if line.debit else "cr"
-                entry = entries[self._get_entry_key(line)]
-                for department, part in self._get_department_amounts(line, amount):
-                    entry[drcr][self._get_row_key(line, department)] += part
+        for move in export.move_ids:
+            tax_amounts, lone_tax_lines = self._get_tax_amounts(move)
+            lines = move.line_ids.filtered(lambda x: not x.tax_line_id) | lone_tax_lines
+            for line in lines:
+                tax = tax_amounts.get(line, 0.0)
+                if line.company_currency_id.is_zero(line.balance + tax):
+                    continue
+                drcr = "dr" if line.balance + tax > 0 else "cr"
+                sign = 1 if drcr == "dr" else -1
+                entry = entries[self._get_entry_key(line)][drcr]
+                for index, amount in enumerate((line.balance * sign, tax * sign)):
+                    if not amount:
+                        continue
+                    for department, part in self._get_department_amounts(line, amount):
+                        entry[self._get_row_key(line, department)][index] += part
         return entries
 
     def _get_rows(self, export, entry_key, sides):
         date, journal, is_cogs = entry_key
         currency = export.company_id.currency_id
         if currency.compare_amounts(
-            sum(sides["dr"].values()), sum(sides["cr"].values())
+            sum(map(sum, sides["dr"].values())), sum(map(sum, sides["cr"].values()))
         ):
             raise UserError(
                 self.env._(
@@ -148,9 +202,8 @@ class AccountMoveObcCsv(models.AbstractModel):
             )
         rows = []
         for drcr in ("dr", "cr"):
-            # Tax rows last, then the largest amount first.
-            items = sorted(sides[drcr].items(), key=lambda x: (x[0][0], -x[1]))
-            for index, (row_key, amount) in enumerate(items):
+            items = sorted(sides[drcr].items(), key=lambda x: -sum(x[1]))
+            for index, (row_key, (base, tax)) in enumerate(items):
                 # The first debit row and the first credit row share the first row.
                 if index == 0 and rows:
                     vals = rows[0]
@@ -160,12 +213,11 @@ class AccountMoveObcCsv(models.AbstractModel):
                         REMARKS: self._get_remarks(export, journal, is_cogs),
                     }
                     rows.append(vals)
-                for codes, value in zip(
-                    SIDE_COLUMNS.values(), row_key[1:], strict=True
-                ):
+                for codes, value in zip(SIDE_COLUMNS.values(), row_key, strict=True):
                     vals[codes[drcr]] = value
-                vals[TAX_AUTO_CALC[drcr]] = 0  # No tax calculation
-                vals[BASE_AMOUNT[drcr]] = float_repr(amount, currency.decimal_places)
+                vals[BASE_AMOUNT[drcr]] = float_repr(base, currency.decimal_places)
+                if row_key[-1]:
+                    vals[TAX_AMOUNT[drcr]] = float_repr(tax, currency.decimal_places)
         rows[0][DELIMITER] = "*"
         return rows
 

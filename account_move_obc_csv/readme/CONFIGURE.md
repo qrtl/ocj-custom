@@ -4,9 +4,8 @@
 - Set *OBC Department Code* in the analytic accounts that stand for a
   department. Only income and expense journal items carry a department;
   the others are exported with the default department code.
-- Set *OBC Tax Category* and *OBC Tax Rate Type* in the tax records. Tax
-  amounts are exported as separate rows on the tax account, with the tax
-  calculation of OBC turned off.
+- Set *OBC Tax Category* and *OBC Tax Rate Type* in every tax that is
+  used. The export stops on an entry with a tax that has no category.
 - In the journals (*Advanced Settings \> OBC Export*), tick *Exclude from
   OBC Export* for the journals that must not reach OBC, and set *OBC
   Aggregation* to *Per Month* for the journals to sum into one month-end

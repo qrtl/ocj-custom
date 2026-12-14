@@ -91,13 +91,13 @@ class TestAccountMoveObcCsv(AccountTestInvoicingCommon):
         return list(csv.DictReader(StringIO(content.decode("cp932"))))
 
     def test_export_aggregates(self):
-        # Row summing, entry dates, departments and the tax rows at the end.
+        # Row summing, entry dates, departments and the tax on the taxed rows.
         rows = self._export(self.export)
         receivable = self.company_data["default_account_receivable"]
         decimals = self.env.company.currency_id.decimal_places
         self.assertEqual(self.export.move_ids, self.invoices)
-        self.assertEqual([row["OBCD001"] for row in rows], ["*", "", "", "*"])
-        first, second, tax_row, cogs = rows
+        self.assertEqual([row["OBCD001"] for row in rows], ["*", "", "*"])
+        first, second, cogs = rows
         self.assertEqual(first["CSJS005"], "2026/10/15")
         self.assertEqual(first["CSJS201"], receivable.code)
         self.assertEqual(first["CSJS200"], "0")
@@ -112,14 +112,14 @@ class TestAccountMoveObcCsv(AccountTestInvoicingCommon):
         )
         self.assertEqual(float(first["CSJS313"]), 4000.0)
         self.assertEqual(float(first["CSJS320"]), self.tax.amount)
-        self.assertEqual(first["CSJS306"], "0")
+        self.assertEqual((first["CSJS206"], first["CSJS306"]), ("0", "1"))
+        self.assertEqual(first["CSJS214"], "")
+        self.assertEqual(float(first["CSJS314"]), self.invoices[2].amount_tax)
         self.assertEqual(second["CSJS201"], "")
         self.assertEqual(second["CSJS300"], "101")
         self.assertEqual(float(second["CSJS313"]), 3000.0)
-        self.assertEqual(tax_row["CSJS300"], "0")
-        self.assertEqual(tax_row["CSJS303"], "0")
         self.assertEqual(
-            float(tax_row["CSJS313"]), sum(self.invoices.mapped("amount_tax"))
+            float(second["CSJS314"]), sum(self.invoices[:2].mapped("amount_tax"))
         )
         self.assertEqual(cogs["CSJS005"], "2026/10/31")
         self.assertEqual(cogs["CSJS201"], self.account_expense.code)
@@ -208,3 +208,89 @@ class TestAccountMoveObcCsv(AccountTestInvoicingCommon):
             [("101", 60.0), ("102", 40.0)],
         )
         self.assertEqual(float(rows[0]["CSJS313"]), 100.0)
+
+    def test_export_tax_split(self):
+        # The invoice's tax is split over its rows, not recomputed per row.
+        self.env.company.tax_calculation_rounding_method = "round_globally"
+        invoice = self.env["account.move"].create(
+            {
+                "move_type": "out_invoice",
+                "partner_id": self.partner_a.id,
+                "invoice_date": "2026-11-05",
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "name": "Service",
+                            "quantity": 1,
+                            "price_unit": 0.1,
+                            "account_id": self.account_revenue.id,
+                            "tax_ids": [Command.set(self.tax.ids)],
+                            "analytic_distribution": {str(department.id): 100},
+                        }
+                    )
+                    for department in (self.department_a, self.department_b)
+                ],
+            }
+        )
+        invoice.action_post()
+        export = self.env["account.move.obc.export"].create(
+            {"date_from": "2026-11-01", "date_to": "2026-11-30"}
+        )
+        rows = self._export(export)
+        self.assertEqual(invoice.amount_tax, 0.03)
+        self.assertEqual([row["CSJS300"] for row in rows], ["101", "102"])
+        self.assertAlmostEqual(sum(float(row["CSJS314"]) for row in rows), 0.03)
+
+    def test_export_tax_only(self):
+        # A tax with no taxed journal item, such as import consumption tax.
+        tax = self.company_data["default_tax_purchase"]
+        tax.write({"obc_tax_category": "10", "obc_tax_rate_type": "0"})
+        repartition = tax.invoice_repartition_line_ids.filtered(
+            lambda x: x.repartition_type == "tax"
+        )
+        payable = self.company_data["default_account_payable"]
+        entry = self.env["account.move"].create(
+            {
+                "journal_id": self.company_data["default_journal_misc"].id,
+                "date": "2026-11-10",
+                "line_ids": [
+                    Command.create(
+                        {
+                            "name": "Import consumption tax",
+                            "account_id": repartition.account_id.id,
+                            "tax_repartition_line_id": repartition.id,
+                            "debit": 700.0,
+                        }
+                    ),
+                    Command.create(
+                        {
+                            "name": "Customs",
+                            "account_id": payable.id,
+                            "partner_id": self.partner_a.id,
+                            "credit": 700.0,
+                        }
+                    ),
+                ],
+            }
+        )
+        entry.action_post()
+        self.assertEqual(entry.line_ids.tax_line_id, tax)
+        export = self.env["account.move.obc.export"].create(
+            {"date_from": "2026-11-01", "date_to": "2026-11-30"}
+        )
+        rows = self._export(export)
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(row["CSJS201"], repartition.account_id.code)
+        self.assertEqual((row["CSJS203"], row["CSJS206"]), ("10", "0"))
+        self.assertEqual(float(row["CSJS213"]), 700.0)
+        self.assertEqual(row["CSJS214"], "")
+        self.assertEqual((row["CSJS301"], row["CSJS303"]), (payable.code, "0"))
+        self.assertEqual(float(row["CSJS313"]), 700.0)
+        tax.obc_tax_category = False
+        export.unlink()
+        export = self.env["account.move.obc.export"].create(
+            {"date_from": "2026-11-01", "date_to": "2026-11-30"}
+        )
+        with self.assertRaises(UserError):
+            self._export(export)
