@@ -413,7 +413,8 @@ sub-account <tt class="docutils literal">2</tt>.</li>
 department. Only income and expense journal items carry a department;
 the others are exported with the default department code.</li>
 <li>Set <em>OBC Tax Category</em> and <em>OBC Tax Rate Type</em> in every tax that is
-used. The export stops on an entry with a tax that has no category.</li>
+used, 0% taxes included. The export stops on an entry with a tax that
+has no category, or with a journal item that has more than one tax.</li>
 <li>In the journals (<em>Advanced Settings &gt; OBC Export</em>), tick <em>Exclude
 from OBC Export</em> for the journals that must not reach OBC, and set
 <em>OBC Aggregation</em> to <em>Per Month</em> for the journals to sum into one

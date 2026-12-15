@@ -272,6 +272,12 @@ msgstr "税"
 #. module: account_move_obc_csv
 #. odoo-python
 #: code:addons/account_move_obc_csv/report/report_account_move_obc_csv.py:0
+msgid "A journal item of %(move)s has more than one tax: %(taxes)s."
+msgstr "%(move)s に、税が複数設定された仕訳明細があります: %(taxes)s。"
+
+#. module: account_move_obc_csv
+#. odoo-python
+#: code:addons/account_move_obc_csv/report/report_account_move_obc_csv.py:0
 msgid "Set the OBC tax category of %(taxes)s, used in %(move)s."
 msgstr "%(move)s で使われている %(taxes)s に、勘定奉行 税区分を設定してください。"
 

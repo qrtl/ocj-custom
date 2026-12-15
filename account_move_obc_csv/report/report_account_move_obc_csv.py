@@ -108,6 +108,30 @@ class AccountMoveObcCsv(models.AbstractModel):
         )
 
     @api.model
+    def _check_taxes(self, move):
+        """Raise if a tax of the entry cannot be exported as OBC expects."""
+        multi = move.line_ids.filtered(lambda x: len(x.tax_ids) > 1)
+        if multi:
+            raise UserError(
+                self.env._(
+                    "A journal item of %(move)s has more than one tax: %(taxes)s.",
+                    move=move.display_name,
+                    taxes=", ".join(multi[0].tax_ids.mapped("display_name")),
+                )
+            )
+        untagged = (move.line_ids.tax_ids | move.line_ids.tax_line_id).filtered(
+            lambda x: not x.obc_tax_category
+        )
+        if untagged:
+            raise UserError(
+                self.env._(
+                    "Set the OBC tax category of %(taxes)s, used in %(move)s.",
+                    taxes=", ".join(untagged.mapped("display_name")),
+                    move=move.display_name,
+                )
+            )
+
+    @api.model
     def _get_tax_amounts(self, move):
         """Return the tax shares of an entry's journal items, and its lone tax items.
 
@@ -125,20 +149,7 @@ class AccountMoveObcCsv(models.AbstractModel):
             ).sorted(lambda x: abs(x.balance))
             total = sum(base_lines.mapped("balance"))
             if currency.is_zero(total):
-                base_lines = self.env["account.move.line"]
                 lone_tax_lines |= tax_line
-            untagged = (base_lines.tax_ids or tax_line.tax_line_id).filtered(
-                lambda x: not x.obc_tax_category
-            )
-            if untagged:
-                raise UserError(
-                    self.env._(
-                        "Set the OBC tax category of %(taxes)s, used in %(move)s.",
-                        taxes=", ".join(untagged.mapped("display_name")),
-                        move=move.display_name,
-                    )
-                )
-            if not base_lines:
                 continue
             rest = tax_line.balance
             for base_line in base_lines[:-1]:
@@ -171,6 +182,7 @@ class AccountMoveObcCsv(models.AbstractModel):
             }
         )
         for move in export.move_ids:
+            self._check_taxes(move)
             tax_amounts, lone_tax_lines = self._get_tax_amounts(move)
             lines = move.line_ids.filtered(lambda x: not x.tax_line_id) | lone_tax_lines
             for line in lines:
