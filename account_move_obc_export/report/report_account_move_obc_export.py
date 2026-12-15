@@ -27,7 +27,7 @@ TAX_AMOUNT = {"dr": "CSJS214", "cr": "CSJS314"}
 
 
 class AccountMoveObcCsv(models.AbstractModel):
-    _name = "report.account_move_obc_csv.report_obc_csv"
+    _name = "report.account_move_obc_export.report_obc_csv"
     _inherit = "report.report_csv.abstract"
     _description = "OBC CSV Report"
 

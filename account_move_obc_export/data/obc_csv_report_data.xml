@@ -6,8 +6,8 @@
         <field name="report_type">csv</field>
         <field name="encoding">cp932</field>
         <field name="encode_error_handling">replace</field>
-        <field name="report_name">account_move_obc_csv.report_obc_csv</field>
-        <field name="report_file">account_move_obc_csv.report_obc_csv</field>
+        <field name="report_name">account_move_obc_export.report_obc_csv</field>
+        <field name="report_file">account_move_obc_export.report_obc_csv</field>
         <field name="print_report_name">object.name.replace('/', '_')</field>
     </record>
 </odoo>

@@ -1,14 +1,14 @@
 # Copyright 2023 Quartile (https://www.quartile.co)
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 {
-    "name": "Account Move OBC CSV",
+    "name": "Account Move OBC Export",
     "version": "19.0.1.0.0",
     "category": "Accounting/Accounting",
     "website": "https://www.quartile.co",
     "author": "Quartile",
     "maintainers": ["kanda999"],
     "license": "AGPL-3",
-    "summary": "Export journal entries as CSV for the OBC (Bugyo) accounting system",
+    "summary": "Export journal entries in the OBC receiving format of Kanjo Bugyo",
     "installable": True,
     "depends": ["account", "report_csv"],
     "data": [
