@@ -233,14 +233,19 @@ class AccountMoveObcCsv(models.AbstractModel):
         rows[0][DELIMITER] = "*"
         return rows
 
+    def _get_export_rows(self, export):
+        entries = self._get_entries(export)
+        rows = []
+        for entry_key in sorted(
+            entries, key=lambda x: (x[0], x[1].sequence, x[1].id, x[2])
+        ):
+            rows += self._get_rows(export, entry_key, entries[entry_key])
+        return rows
+
     def generate_csv_report(self, writer, data, records):
         writer.writeheader()
         for export in records:
-            entries = self._get_entries(export)
-            for entry_key in sorted(
-                entries, key=lambda x: (x[0], x[1].sequence, x[1].id, x[2])
-            ):
-                writer.writerows(self._get_rows(export, entry_key, entries[entry_key]))
+            writer.writerows(self._get_export_rows(export))
 
     def csv_report_options(self):
         res = super().csv_report_options()

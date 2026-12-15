@@ -71,6 +71,9 @@ class AccountMoveObcExport(models.Model):
                     self.env._("There is no journal entry to export in the period.")
                 )
             moves.obc_export_id = self
+        # The CSV is built in a later request. Build it here too, so that an error
+        # undoes the link above instead of locking the entries in a failed export.
+        self.env["report.account_move_obc_csv.report_obc_csv"]._get_export_rows(self)
         report = self.env.ref("account_move_obc_csv.report_obc_csv")
         return report.report_action(self, config=False)
 

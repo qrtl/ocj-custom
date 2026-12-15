@@ -296,7 +296,7 @@ class TestAccountMoveObcCsv(AccountTestInvoicingCommon):
             self._export(export)
 
     def test_export_tax_check(self):
-        # A 0% tax makes no tax journal item, yet its category is still required.
+        # A 0% tax still needs its category; a stopped export leaves the entries free.
         zero_tax = self.tax.copy(
             {"name": "Exempt", "amount": 0.0, "obc_tax_category": False}
         )
@@ -305,15 +305,15 @@ class TestAccountMoveObcCsv(AccountTestInvoicingCommon):
         line.tax_ids = zero_tax
         self.invoices.action_post()
         self.assertFalse(self.invoices[0].line_ids.filtered("tax_line_id"))
-        with self.assertRaisesRegex(UserError, "OBC tax category"):
-            self._export(self.export)
-        self.export.unlink()
+        with self.assertRaises(UserError) as error:
+            self.export.action_export()
+        self.assertIn("OBC tax category", str(error.exception))
+        self.assertFalse(self.export.move_ids)
         self.invoices.button_draft()
         zero_tax.obc_tax_category = "80"
         line.tax_ids = self.tax | zero_tax
         self.invoices.action_post()
-        export = self.env["account.move.obc.export"].create(
-            {"date_from": "2026-10-01", "date_to": "2026-10-31"}
-        )
-        with self.assertRaisesRegex(UserError, "more than one tax"):
-            self._export(export)
+        with self.assertRaises(UserError) as error:
+            self.export.action_export()
+        self.assertIn("more than one tax", str(error.exception))
+        self.assertFalse(self.export.move_ids)
