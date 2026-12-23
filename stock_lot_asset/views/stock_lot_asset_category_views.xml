@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="stock_lot_asset_category_view_list" model="ir.ui.view">
+        <field name="name">stock.lot.asset.category.list.asset</field>
+        <field name="model">stock.lot.asset.category</field>
+        <field
+            name="inherit_id"
+            ref="stock_lot_asset_category.stock_lot_asset_category_view_list"
+        />
+        <field name="arch" type="xml">
+            <field name="code" position="after">
+                <field name="capitalize" />
+            </field>
+        </field>
+    </record>
+</odoo>

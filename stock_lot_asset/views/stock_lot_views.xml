@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_production_lot_form" model="ir.ui.view">
+        <field name="name">stock.lot.form.asset</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='main_group']" position="inside">
+                <group string="Fixed Asset" name="asset_group">
+                    <field name="asset_currency_id" invisible="1" />
+                    <field name="asset_book_value" />
+                    <field name="asset_monthly_depreciation" />
+                    <field name="asset_accumulated_depreciation" />
+                    <field name="asset_value" readonly="1" groups="!base.group_system" />
+                    <field name="asset_value" groups="base.group_system" />
+                    <field name="asset_date" readonly="1" groups="!base.group_system" />
+                    <field name="asset_date" groups="base.group_system" />
+                    <field
+                        name="asset_life_years"
+                        readonly="1"
+                        groups="!base.group_system"
+                    />
+                    <field name="asset_life_years" groups="base.group_system" />
+                    <field name="asset_closed_date" readonly="1" />
+                    <field name="asset_move_id" groups="account.group_account_readonly" />
+                    <button
+                        name="action_capitalize"
+                        type="object"
+                        string="Capitalise"
+                        class="btn-link"
+                        invisible="asset_date or not first_installation_date"
+                        groups="account.group_account_user"
+                    />
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="search_product_lot_filter" model="ir.ui.view">
+        <field name="name">stock.lot.search.asset</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.search_product_lot_filter" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+                <filter
+                    name="asset_capitalized"
+                    string="Capitalised"
+                    domain="[('asset_date', '!=', False)]"
+                />
+                <filter
+                    name="asset_not_capitalized"
+                    string="Installed, Not Capitalised"
+                    domain="[('asset_date', '=', False), ('first_installation_date', '!=', False), ('asset_category_id.capitalize', '=', True)]"
+                />
+                <filter
+                    name="asset_without_installation"
+                    string="Capitalised, No First Installation"
+                    domain="[('asset_date', '!=', False), ('first_installation_date', '=', False)]"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

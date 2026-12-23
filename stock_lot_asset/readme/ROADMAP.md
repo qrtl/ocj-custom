@@ -1,0 +1,3 @@
+- Only the AVCO costing method is supported. With FIFO, writing the cost of a serial number does not change its stock value in Odoo 19.0.
+- A first installation date corrected or cleared after capitalisation does not move or reverse the entry. The filter *Capitalised, No First Installation* lists such serial numbers.
+- A vendor bill posted after capitalisation does not adjust the capitalised value.
