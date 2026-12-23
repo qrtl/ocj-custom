@@ -22,7 +22,7 @@ class ProductCategory(models.Model):
     )
 
     def _lot_asset_setting(self, name):
-        """Return the value of an asset setting from the nearest category that has it."""
+        """Return an asset setting from the nearest category that has it."""
         self.ensure_one()
         category = self
         while category and not category[name]:
