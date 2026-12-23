@@ -11,7 +11,11 @@
                     <field name="asset_book_value" />
                     <field name="asset_monthly_depreciation" />
                     <field name="asset_accumulated_depreciation" />
-                    <field name="asset_value" readonly="1" groups="!base.group_system" />
+                    <field
+                        name="asset_value"
+                        readonly="1"
+                        groups="!base.group_system"
+                    />
                     <field name="asset_value" groups="base.group_system" />
                     <field name="asset_date" readonly="1" groups="!base.group_system" />
                     <field name="asset_date" groups="base.group_system" />
@@ -22,7 +26,10 @@
                     />
                     <field name="asset_life_years" groups="base.group_system" />
                     <field name="asset_closed_date" readonly="1" />
-                    <field name="asset_move_id" groups="account.group_account_readonly" />
+                    <field
+                        name="asset_move_id"
+                        groups="account.group_account_readonly"
+                    />
                     <button
                         name="action_capitalize"
                         type="object"

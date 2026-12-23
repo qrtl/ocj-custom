@@ -110,8 +110,7 @@ class TestStockLotAsset(TransactionCase):
         self.assertEqual(
             balances, {self.asset_account: 120000, self.stock_account: -120000}
         )
-        self.assertEqual(lot.total_value, 0)
-        self.assertEqual(other.total_value, 120000)
+        self.assertEqual((lot.total_value, other.total_value), (0, 120000))
         self.assertEqual(
             (lot.asset_value, lot.asset_date, lot.asset_life_years),
             (120000, date(2026, 3, 15), 5),
@@ -120,6 +119,9 @@ class TestStockLotAsset(TransactionCase):
         self.assertEqual(lot._asset_depreciation_at(date(2026, 3, 31)), (2000, 2000))
         self.assertEqual(lot._asset_depreciation_at(date(2027, 3, 1)), (2000, 26000))
         self.assertEqual(lot._asset_depreciation_at(date(2031, 2, 1)), (2000, 120000))
+        # A status set by hand stamps the date in a dependency's write.
+        other.installation_status = "installed"
+        self.assertTrue(other.asset_move_id)
         # A later installation does not capitalise again.
         lot.first_installation_date = "2026-05-01 03:00:00"
         self.assertEqual(lot.asset_move_id, move)

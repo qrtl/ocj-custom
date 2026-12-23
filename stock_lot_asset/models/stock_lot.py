@@ -69,7 +69,9 @@ class StockLot(models.Model):
             lot.asset_book_value = lot.asset_value - accumulated
 
     def write(self, vals):
-        if not vals.get("first_installation_date"):
+        # stock_lot_installation_status stamps the date below this override
+        # when the status becomes Installed, so the status counts as well.
+        if not (vals.get("first_installation_date") or "installation_status" in vals):
             return super().write(vals)
         first_time = self.filtered(lambda lot: not lot.first_installation_date)
         res = super().write(vals)
