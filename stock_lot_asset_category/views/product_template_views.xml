@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_template_property_form" model="ir.ui.view">
+        <field name="name">product.template.form.lot.asset.category</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="stock.view_template_property_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='traceability']" position="inside">
+                <field
+                    name="lot_asset_category_id"
+                    options="{'no_quick_create': True}"
+                    readonly="asset_category_locked"
+                    invisible="tracking == 'none'"
+                />
+            </xpath>
+        </field>
+    </record>
+    <record id="product_template_tree_view" model="ir.ui.view">
+        <field name="name">product.template.list.lot.asset.category</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view" />
+        <field name="arch" type="xml">
+            <field name="categ_id" position="after">
+                <field
+                    name="lot_asset_category_id"
+                    optional="hide"
+                    readonly="asset_category_locked"
+                    invisible="tracking == 'none'"
+                />
+            </field>
+        </field>
+    </record>
+    <record id="product_template_search_view" model="ir.ui.view">
+        <field name="name">product.template.search.lot.asset.category</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view" />
+        <field name="arch" type="xml">
+            <field name="categ_id" position="after">
+                <field name="lot_asset_category_id" />
+            </field>
+            <filter name="group_by_categ_id" position="after">
+                <filter
+                    name="group_by_lot_asset_category"
+                    string="Default Asset Category"
+                    context="{'group_by': 'lot_asset_category_id'}"
+                />
+            </filter>
+        </field>
+    </record>
+</odoo>
