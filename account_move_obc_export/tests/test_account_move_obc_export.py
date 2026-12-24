@@ -219,9 +219,10 @@ class TestAccountMoveObcExport(AccountTestInvoicingCommon):
         contact = self.env["res.partner"].create(
             {"name": "Contact", "parent_id": self.partner_b.id}
         )
-        self.invoices.button_draft()
+        # Not the first invoice: stock_account drops its cost lines on a reset.
+        self.invoices[1].button_draft()
         self.invoices[1].partner_id = contact
-        self.invoices.action_post()
+        self.invoices[1].action_post()
         bank = self.company_data["default_journal_bank"]
         receipt = self.env["account.move"].create(
             {
