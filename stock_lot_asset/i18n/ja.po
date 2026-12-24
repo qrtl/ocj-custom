@@ -133,7 +133,7 @@ msgstr "シリアル番号の資産計上時に金額を振り替える固定資
 #: model:ir.model.fields,field_description:stock_lot_asset.field_stock_move__id
 #: model:ir.model.fields,field_description:stock_lot_asset.field_stock_quant__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: stock_lot_asset
 #: model_terms:ir.ui.view,arch_db:stock_lot_asset.search_product_lot_filter
