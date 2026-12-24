@@ -32,10 +32,10 @@ This module tracks the installation status of serial/lot numbers
 
 It adds the following information to each serial/lot number:
 
-- Installation status (Not Installed / Installed)
-- Installation status change date
-- Installation completion date
-- First installation date
+-  Installation status (Not Installed / Installed)
+-  Installation status change date
+-  Installation completion date
+-  First installation date
 
 The status change date and completion date are maintained automatically
 when the installation status changes, and changes are logged in the
@@ -59,16 +59,16 @@ To set the installation status of a serial/lot number:
 
 When the status changes:
 
-- The *Installation Status Change Date* is set to the current date.
-- When the status changes to *Installed*, the *Installation Completion
-  Date* is set to the current date.
-- When the status changes back to *Not Installed*, the *Installation
-  Completion Date* is kept (it is not cleared).
-- The *First Installation Date* is set the first time the status becomes
-  *Installed* and is never refreshed afterwards, so a lot that is
-  recovered and installed again keeps its original date. The
-  *Installation Completion Date* follows the latest installation
-  instead.
+-  The *Installation Status Change Date* is set to the current date.
+-  When the status changes to *Installed*, the *Installation Completion
+   Date* is set to the current date.
+-  When the status changes back to *Not Installed*, the *Installation
+   Completion Date* is kept (it is not cleared).
+-  The *First Installation Date* is set the first time the status
+   becomes *Installed* and is never refreshed afterwards, so a lot that
+   is recovered and installed again keeps its original date. The
+   *Installation Completion Date* follows the latest installation
+   instead.
 
 The *First Installation Date* is read-only for everyone except a system
 administrator, who can correct it — the automatic value is only as good
