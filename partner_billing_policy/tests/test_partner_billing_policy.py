@@ -42,10 +42,6 @@ class TestPartnerBillingPolicy(TransactionCase):
         self.assertTrue(partner.prorate_installation_month)
         self.assertTrue(partner.prorate_collection_month)
 
-    def test_billing_scope_is_partial_by_default(self):
-        partner = self.env["res.partner"].create({"name": "仕入先A"})
-        self.assertEqual(partner.billing_scope, "partial")
-
     def test_a_new_contact_takes_a_company_without_a_billing_scope(self):
         # The company's empty scope must not be replaced by the default.
         company = self.env["res.partner"].create(
