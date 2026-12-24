@@ -1,0 +1,34 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* stock_lot_device_number
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: stock_lot_device_number
+#: model:ir.model.fields,field_description:stock_lot_device_number.field_stock_lot__device_number
+msgid "Device Number / PIN Code"
+msgstr "デバイスナンバー / PINコード"
+
+#. module: stock_lot_device_number
+#: model:ir.model,name:stock_lot_device_number.model_stock_lot
+msgid "Lot/Serial"
+msgstr "ロット/シリアル"
+
+#. module: stock_lot_device_number
+#: model:ir.model.fields,help:stock_lot_device_number.field_stock_lot__device_number
+msgid ""
+"The identifier the manufacturer gives the unit besides its serial number, "
+"such as a device number (DN) or a PIN code."
+msgstr ""
+"シリアル番号とは別に、メーカーが機器ごとに付けている番号です（デバイスナンバー"
+"（DN）、PINコードなど）。"
