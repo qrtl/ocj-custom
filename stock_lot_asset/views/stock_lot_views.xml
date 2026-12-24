@@ -35,7 +35,7 @@
                         type="object"
                         string="Capitalise"
                         class="btn-link"
-                        invisible="asset_date or not first_installation_date"
+                        invisible="asset_date or not first_installation_date or not asset_in_scope"
                         groups="account.group_account_user"
                     />
                 </group>

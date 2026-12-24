@@ -51,6 +51,17 @@ class StockLot(models.Model):
         currency_field="asset_currency_id",
         compute="_compute_asset_depreciation",
     )
+    asset_in_scope = fields.Boolean(
+        string="To Capitalise", compute="_compute_asset_in_scope"
+    )
+
+    @api.depends("asset_category_id.capitalize", "product_id.product_kind")
+    def _compute_asset_in_scope(self):
+        for lot in self:
+            lot.asset_in_scope = (
+                lot.asset_category_id.capitalize
+                and lot.product_id.product_kind == "equipment"
+            )
 
     @api.depends("company_id")
     def _compute_asset_currency_id(self):
@@ -160,8 +171,7 @@ class StockLot(models.Model):
             if (
                 lot.asset_date
                 or not lot.first_installation_date
-                or not lot.asset_category_id.capitalize
-                or lot.product_id.product_kind != "equipment"
+                or not lot.asset_in_scope
             ):
                 continue
             lot = lot.with_company(lot.company_id or self.env.company)

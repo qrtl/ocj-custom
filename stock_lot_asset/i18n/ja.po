@@ -256,6 +256,11 @@ msgid "The serial number has no stock value."
 msgstr "シリアル番号に在庫金額がありません。"
 
 #. module: stock_lot_asset
+#: model:ir.model.fields,field_description:stock_lot_asset.field_stock_lot__asset_in_scope
+msgid "To Capitalise"
+msgstr "資産計上の対象"
+
+#. module: stock_lot_asset
 #: model:ir.model.fields,field_description:stock_lot_asset.field_stock_lot__asset_life_years
 msgid "Useful Life (Years)"
 msgstr "償却年数"
