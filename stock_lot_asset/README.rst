@@ -29,8 +29,9 @@ Stock Lot Asset
 This module capitalises a serial number the first time it is installed
 and shows its book value on the serial number.
 
-When the first installation date of a serial number is set, and its
-asset category is flagged *Capitalize*:
+When the first installation date of a serial number is set, its asset
+category is flagged *Capitalize* and its product is equipment (product
+kind):
 
 - one journal entry moves the serial number's stock value from the stock
   valuation account to the fixed asset account of its product category;
@@ -72,8 +73,8 @@ Configuration
 - Asset categories of serial numbers: tick **Capitalize** on the
   categories whose serial numbers are capitalised.
 
-The products must be valuated by lot/serial number, with the AVCO
-costing method.
+Only products whose product kind is *Equipment* are capitalised. They
+must be valuated by lot/serial number, with the AVCO costing method.
 
 Known issues / Roadmap
 ======================

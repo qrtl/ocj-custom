@@ -13,6 +13,7 @@
     "installable": True,
     "depends": [
         "stock_account",
+        "product_classification",
         "stock_lot_asset_category",
         "stock_lot_installation_status",
     ],

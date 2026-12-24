@@ -161,6 +161,7 @@ class StockLot(models.Model):
                 lot.asset_date
                 or not lot.first_installation_date
                 or not lot.asset_category_id.capitalize
+                or lot.product_id.product_kind != "equipment"
             ):
                 continue
             lot = lot.with_company(lot.company_id or self.env.company)

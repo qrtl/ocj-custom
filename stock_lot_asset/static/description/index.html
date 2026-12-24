@@ -377,8 +377,9 @@ ul.auto-toc {
 <p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Beta" src="https://img.shields.io/badge/maturity-Beta-yellow.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/lgpl-3.0-standalone.html"><img alt="License: LGPL-3" src="https://img.shields.io/badge/license-LGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/qrtl/OCJCustom/tree/19.0/stock_lot_asset"><img alt="qrtl/OCJ Custom" src="https://img.shields.io/badge/github-qrtl%2FOCJCustom-lightgray.png?logo=github" /></a></p>
 <p>This module capitalises a serial number the first time it is installed
 and shows its book value on the serial number.</p>
-<p>When the first installation date of a serial number is set, and its
-asset category is flagged <em>Capitalize</em>:</p>
+<p>When the first installation date of a serial number is set, its asset
+category is flagged <em>Capitalize</em> and its product is equipment (product
+kind):</p>
 <ul class="simple">
 <li>one journal entry moves the serial number’s stock value from the stock
 valuation account to the fixed asset account of its product category;</li>
@@ -425,8 +426,8 @@ category without a value reads its parent’s.</li>
 <li>Asset categories of serial numbers: tick <strong>Capitalize</strong> on the
 categories whose serial numbers are capitalised.</li>
 </ul>
-<p>The products must be valuated by lot/serial number, with the AVCO
-costing method.</p>
+<p>Only products whose product kind is <em>Equipment</em> are capitalised. They
+must be valuated by lot/serial number, with the AVCO costing method.</p>
 </div>
 <div class="section" id="known-issues-roadmap">
 <h2><a class="toc-backref" href="#toc-entry-2">Known issues / Roadmap</a></h2>

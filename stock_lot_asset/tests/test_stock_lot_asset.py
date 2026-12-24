@@ -43,6 +43,9 @@ class TestStockLotAsset(TransactionCase):
         cls.owned = cls.env["stock.lot.asset.category"].create(
             {"name": "Owned", "capitalize": True}
         )
+        cls.classification = cls.env["product.equipment.classification"].create(
+            {"name": "Concentrator"}
+        )
         cls.product = cls._create_product(cls.category)
         cls.stock = cls.env.ref("stock.stock_location_stock")
         cls.supplier = cls.env.ref("stock.stock_location_suppliers")
@@ -51,10 +54,12 @@ class TestStockLotAsset(TransactionCase):
         )
 
     @classmethod
-    def _create_product(cls, category):
+    def _create_product(cls, category, kind="equipment"):
         return cls.env["product.product"].create(
             {
                 "name": "Device",
+                "product_kind": kind,
+                "equipment_classification_id": cls.classification.id,
                 "is_storable": True,
                 "tracking": "serial",
                 "lot_valuated": True,
@@ -134,6 +139,13 @@ class TestStockLotAsset(TransactionCase):
         leased.first_installation_date = "2026-03-15 03:00:00"
         self.assertFalse(leased.asset_date)
         self.assertEqual(leased.total_value, 120000)
+        accessory = self._received_lot(
+            "SN-ACC", product=self._create_product(self.category, "accessory")
+        )
+        notes = len(accessory.message_ids)
+        accessory.first_installation_date = "2026-03-15 03:00:00"
+        self.assertFalse(accessory.asset_date)
+        self.assertEqual(len(accessory.message_ids), notes)
         fifo = self.env["product.category"].create(
             {
                 "name": "FIFO",

@@ -1,6 +1,6 @@
 This module capitalises a serial number the first time it is installed and shows its book value on the serial number.
 
-When the first installation date of a serial number is set, and its asset category is flagged *Capitalize*:
+When the first installation date of a serial number is set, its asset category is flagged *Capitalize* and its product is equipment (product kind):
 
 - one journal entry moves the serial number's stock value from the stock valuation account to the fixed asset account of its product category;
 - the cost of the serial number is set to 0, so it no longer counts in the stock value wherever it is kept afterwards;

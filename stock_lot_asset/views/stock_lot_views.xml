@@ -56,7 +56,7 @@
                 <filter
                     name="asset_not_capitalized"
                     string="Installed, Not Capitalised"
-                    domain="[('asset_date', '=', False), ('first_installation_date', '!=', False), ('asset_category_id.capitalize', '=', True)]"
+                    domain="[('asset_date', '=', False), ('first_installation_date', '!=', False), ('asset_category_id.capitalize', '=', True), ('product_id.product_kind', '=', 'equipment')]"
                 />
                 <filter
                     name="asset_without_installation"
