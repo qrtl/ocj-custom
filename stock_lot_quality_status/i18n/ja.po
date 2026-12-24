@@ -122,6 +122,14 @@ msgstr "不可"
 
 #. module: stock_lot_quality_status
 #. odoo-python
+#: code:addons/stock_lot_quality_status/models/stock_lot.py:0
+msgid ""
+"Only an inventory administrator can change the quality status of a "
+"lot/serial number."
+msgstr "ロット/シリアル番号の品質区分を変更できるのは在庫の管理者だけです。"
+
+#. module: stock_lot_quality_status
+#. odoo-python
 #: code:addons/stock_lot_quality_status/models/stock_lot_quality_status.py:0
 msgid "Only one quality status can be set as the default for new lots."
 msgstr "新規ロットのデフォルトに設定できる品質区分は1つだけです。"
