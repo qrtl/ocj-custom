@@ -209,6 +209,70 @@ class TestAccountMoveObcExport(AccountTestInvoicingCommon):
         )
         self.assertEqual(float(rows[0]["CSJS313"]), 100.0)
 
+    def test_export_partner_split(self):
+        # Receivable, payable and invoice items carry the partner's code, and only they.
+        receivable = self.company_data["default_account_receivable"]
+        self.partner_a.ref = "AAA1"
+        self.partner_b.write(
+            {"ref": "AAA2", "property_account_receivable_id": receivable.id}
+        )
+        contact = self.env["res.partner"].create(
+            {"name": "Contact", "parent_id": self.partner_b.id}
+        )
+        self.invoices.button_draft()
+        self.invoices[1].partner_id = contact
+        self.invoices.action_post()
+        bank = self.company_data["default_journal_bank"]
+        receipt = self.env["account.move"].create(
+            {
+                "journal_id": bank.id,
+                "date": "2026-10-20",
+                "line_ids": [
+                    Command.create(
+                        {
+                            "account_id": account.id,
+                            "partner_id": self.partner_a.id,
+                            "debit": debit,
+                            "credit": credit,
+                        }
+                    )
+                    for account, debit, credit in (
+                        (bank.default_account_id, 90.0, 0.0),
+                        (self.account_expense, 10.0, 0.0),
+                        (receivable, 0.0, 100.0),
+                    )
+                ],
+            }
+        )
+        receipt.action_post()
+        items = {
+            (row[account], row[department], row[partner], float(row[amount]))
+            for row in self._export(self.export)
+            for account, department, partner, amount in (
+                ("CSJS201", "CSJS200", "CSJS208", "CSJS213"),
+                ("CSJS301", "CSJS300", "CSJS308", "CSJS313"),
+            )
+            if row[account]
+        }
+        by_partner = self.invoices.grouped(lambda x: x.commercial_partner_id.ref)
+        self.assertEqual(
+            items,
+            {
+                (receivable.code, "0", code, sum(invoices.mapped("amount_total")))
+                for code, invoices in by_partner.items()
+            }
+            | {
+                ("500", "101", "AAA1", 1000.0),
+                ("500", "101", "AAA2", 2000.0),
+                ("500", "102", "AAA1", 4000.0),
+                (self.account_expense.code, "101", "", 300.0),
+                (self.account_stock.code, "0", "", 300.0),
+                (bank.default_account_id.code, "0", "", 90.0),
+                (self.account_expense.code, "0", "", 10.0),
+                (receivable.code, "0", "AAA1", 100.0),
+            },
+        )
+
     def test_export_tax_split(self):
         # The invoice's tax is split over its rows, not recomputed per row.
         self.env.company.tax_calculation_rounding_method = "round_globally"

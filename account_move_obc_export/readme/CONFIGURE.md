@@ -4,6 +4,10 @@
 - Set *OBC Department Code* in the analytic accounts that stand for a
   department. Only income and expense journal items carry a department;
   the others are exported with the default department code.
+- Give the customers and vendors the partner code of OBC as their
+  *Reference*. A contact is exported with the reference of its company.
+  Partners without one are exported with no code, which OBC books under
+  its "other" partner.
 - Set *OBC Tax Category* and *OBC Tax Rate Type* in every tax that is
   used, 0% taxes included. The export stops, taking no journal entry, on
   an entry with a tax that has no category, or with a journal item that

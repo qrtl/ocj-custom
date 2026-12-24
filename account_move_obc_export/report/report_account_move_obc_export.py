@@ -16,6 +16,7 @@ SIDE_COLUMNS = {
     "account": {"dr": "CSJS201", "cr": "CSJS301"},
     "subaccount": {"dr": "CSJS202", "cr": "CSJS302"},
     "department": {"dr": "CSJS200", "cr": "CSJS300"},
+    "partner": {"dr": "CSJS208", "cr": "CSJS308"},
     "tax_categ": {"dr": "CSJS203", "cr": "CSJS303"},
     "tax_rate_type": {"dr": "CSJS222", "cr": "CSJS322"},
     "tax_rate": {"dr": "CSJS220", "cr": "CSJS320"},
@@ -46,6 +47,7 @@ class AccountMoveObcCsv(models.AbstractModel):
                     SIDE_COLUMNS["tax_rate_type"],
                     SIDE_COLUMNS["tax_rate"],
                     SIDE_COLUMNS["tax_calc"],
+                    SIDE_COLUMNS["partner"],
                     BASE_AMOUNT,
                     TAX_AMOUNT,
                 )
@@ -88,6 +90,20 @@ class AccountMoveObcCsv(models.AbstractModel):
         return res
 
     @api.model
+    def _get_partner_code(self, line):
+        """Return the code of the customer or vendor to export with a journal item."""
+        is_invoice_item = (
+            line.move_id.is_invoice(include_receipts=True)
+            and line.display_type != "cogs"
+        )
+        if not is_invoice_item and line.account_id.account_type not in (
+            "asset_receivable",
+            "liability_payable",
+        ):
+            return ""
+        return line.partner_id.commercial_partner_id.ref or ""
+
+    @api.model
     def _get_row_key(self, line, department):
         """Return the values journal items must share to be summed into one row."""
         company = line.company_id
@@ -99,6 +115,7 @@ class AccountMoveObcCsv(models.AbstractModel):
             account_code,
             subaccount_code,
             department.obc_department_code or company.obc_default_department_code or "",
+            self._get_partner_code(line),
             # tax_categ '0' means non-taxable (対象外)
             tax.obc_tax_category or "0",
             tax.obc_tax_rate_type or "",
