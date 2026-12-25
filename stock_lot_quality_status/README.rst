@@ -57,11 +57,11 @@ move does not change the status of the serial/lot numbers it receives or
 delivers.
 
 Only inventory administrators can change the quality status of an
-existing lot/serial number. Inventory users can still create one with a
-status and edit its other fields; a write that keeps the status as it is
-passes too. Only processes that run as superuser or under sudo, such as
-the interfaces, are exempt; a user's own import follows that user's
-rights.
+existing lot/serial number, or create one with another status than the
+default. Inventory users can still create one with the default status
+and edit its other fields; a write that keeps the status as it is passes
+too. Only processes that run as superuser or under sudo, such as the
+interfaces, are exempt; a user's own import follows that user's rights.
 
 Beyond that, the status is informational. It is intended as a foundation
 for features that act on it — for example restricting whether stock with

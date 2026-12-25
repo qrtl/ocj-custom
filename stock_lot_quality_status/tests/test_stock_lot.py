@@ -12,7 +12,10 @@ class TestStockLot(BaseCommon):
     def setUpClass(cls):
         super().setUpClass()
         Status = cls.env["stock.lot.quality.status"]
-        cls.status_new = Status.create({"name": "New"})
+        cls.status_new = Status.search([("is_default", "=", True)], limit=1)
+        cls.status_new = cls.status_new or Status.create(
+            {"name": "New", "is_default": True}
+        )
         cls.status_wait = Status.create({"name": "Waiting"})
         cls.product = cls.env["product.product"].create(
             {"name": "Test Serial Product", "is_storable": True, "tracking": "serial"}
@@ -40,19 +43,29 @@ class TestStockLot(BaseCommon):
         lot = self.lot.with_user(self.user)
         lot.write({"quality_status_id": self.status_new.id, "ref": "R1"})
         self.assertEqual(lot.ref, "R1")
-        new_lot = (
+
+    def test_user_creates_with_default_status_only(self):
+        # A receipt creates serials without a status; the lot form sends the default.
+        Lot = self.env["stock.lot"].with_user(self.user)
+        lot = Lot.create({"name": "SN-QS2", "product_id": self.product.id})
+        self.assertEqual(lot.quality_status_id, self.status_new)
+        vals = {"name": "SN-QS3", "product_id": self.product.id}
+        Lot.create(dict(vals, quality_status_id=self.status_new.id))
+        with self.assertRaises(UserError):
+            Lot.create(dict(vals, name="SN-QS4", quality_status_id=self.status_wait.id))
+
+    def test_manager_changes(self):
+        self.lot.with_user(self.manager).quality_status_id = self.status_wait
+        self.assertEqual(self.lot.quality_status_id, self.status_wait)
+        lot = (
             self.env["stock.lot"]
-            .with_user(self.user)
+            .with_user(self.manager)
             .create(
                 {
-                    "name": "SN-QS2",
+                    "name": "SN-QS5",
                     "product_id": self.product.id,
                     "quality_status_id": self.status_wait.id,
                 }
             )
         )
-        self.assertEqual(new_lot.quality_status_id, self.status_wait)
-
-    def test_manager_changes(self):
-        self.lot.with_user(self.manager).quality_status_id = self.status_wait
-        self.assertEqual(self.lot.quality_status_id, self.status_wait)
+        self.assertEqual(lot.quality_status_id, self.status_wait)
