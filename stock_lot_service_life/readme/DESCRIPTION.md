@@ -15,5 +15,8 @@ was entered or imported and differs from the receipt is not changed. Stock broug
 an inventory adjustment gets no date, since the day of the count says nothing about the
 age of the item. Inventory administrators can edit the date on the form.
 
+Serial/lot numbers received before this module is installed have no first receipt date
+until one is entered or imported.
+
 The end of the service life is information only: it does not block or reserve anything
 differently, unlike the expiration dates of Odoo.

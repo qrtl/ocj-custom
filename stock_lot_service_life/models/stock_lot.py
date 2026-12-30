@@ -1,7 +1,6 @@
 # Copyright 2026 Quartile (https://www.quartile.co)
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 
-from datetime import UTC
 from zoneinfo import ZoneInfo
 
 from dateutil.relativedelta import relativedelta
@@ -78,7 +77,7 @@ class StockLot(models.Model):
         for lot, date in groups:
             company = lot.sudo().company_id or self.env.company
             tz = ZoneInfo(company._get_company_tz())
-            dates[lot] = date.replace(tzinfo=UTC).astimezone(tz).date()
+            dates[lot] = date.replace(tzinfo=ZoneInfo("UTC")).astimezone(tz).date()
         return dates
 
     def _update_first_receipt_date(self, previous):
