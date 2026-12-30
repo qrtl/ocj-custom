@@ -3,8 +3,8 @@
 
 from odoo import api, fields, models
 
-# Booleans defaulting to True: "off" is a decision, not an unset value.
-PRORATION_FIELDS = [
+BILLING_POLICY_FIELDS = [
+    "billing_scope",
     "prorated_billing",
     "prorate_installation_month",
     "prorate_collection_month",
@@ -19,6 +19,7 @@ class ResPartner(models.Model):
             ("full", "Full Billing"),
             ("partial", "Partial Billing"),
         ],
+        default="partial",
         help="Vendor contract condition for rented equipment: under full "
         "billing the vendor is paid for every month the device is installed, "
         "regardless of the patient's visits; under partial billing only "
@@ -48,12 +49,12 @@ class ResPartner(models.Model):
     def _commercial_fields(self):
         # A billing policy is the company's, so a contact or invoice address
         # under it carries the same values rather than blank ones of its own.
-        return super()._commercial_fields() + ["billing_scope"] + PRORATION_FIELDS
+        return super()._commercial_fields() + BILLING_POLICY_FIELDS
 
     def _get_commercial_values(self):
         # Core copies only truthy values to a new child, so a company billed
         # in full would hand a new invoice address the default (prorated).
         return dict(
             super()._get_commercial_values(),
-            **self._convert_fields_to_values(PRORATION_FIELDS),
+            **self._convert_fields_to_values(BILLING_POLICY_FIELDS),
         )

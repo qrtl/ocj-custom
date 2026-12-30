@@ -8,6 +8,6 @@ defaults:
   a contract can prorate one end and not the other.
 - **Billing scope** (全請求／部分請求), on the purchase side: the vendor
   contract condition for rented equipment, on whether the vendor is paid
-  regardless of the patient's visits.
+  regardless of the patient's visits. Partial billing by default.
 
 All of them sync from the company to its contacts and are read-only there.
