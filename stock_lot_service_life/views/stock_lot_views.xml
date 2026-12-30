@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_production_lot_form" model="ir.ui.view">
+        <field name="name">stock.lot.form.service.life</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='main_group']" position="inside">
+                <group string="Service Life (from Receipt)" name="service_life_group">
+                    <field
+                        name="first_receipt_date"
+                        readonly="1"
+                        groups="!stock.group_stock_manager"
+                    />
+                    <field
+                        name="first_receipt_date"
+                        groups="stock.group_stock_manager"
+                    />
+                    <field name="service_life_year" invisible="not service_life_year" />
+                    <field
+                        name="service_life_years"
+                        invisible="not service_life_years"
+                    />
+                    <field name="service_life_end_date" />
+                    <field
+                        name="service_life_remaining_months"
+                        invisible="not service_life_end_date"
+                    />
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_production_lot_tree" model="ir.ui.view">
+        <field name="name">stock.lot.list.service.life</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="first_receipt_date" readonly="1" optional="show" />
+                <field
+                    name="service_life_year"
+                    invisible="not service_life_year"
+                    optional="show"
+                />
+                <field name="service_life_end_date" optional="show" />
+                <field
+                    name="service_life_remaining_months"
+                    invisible="not service_life_end_date"
+                    optional="hide"
+                />
+            </xpath>
+        </field>
+    </record>
+    <record id="search_product_lot_filter" model="ir.ui.view">
+        <field name="name">stock.lot.search.service.life</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.search_product_lot_filter" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+                <filter
+                    name="service_life_ended"
+                    string="Service Life Ended"
+                    domain="[('service_life_end_date', '&lt;=', 'today')]"
+                />
+                <filter
+                    name="service_life_end_date"
+                    string="End of Service Life"
+                    date="service_life_end_date"
+                />
+                <filter
+                    name="first_receipt_date"
+                    string="First Receipt Date"
+                    date="first_receipt_date"
+                />
+            </xpath>
+            <xpath expr="//filter[@name='group_by_product']" position="before">
+                <filter
+                    name="group_by_service_life_end_date"
+                    string="End of Service Life"
+                    domain="[]"
+                    context="{'group_by': 'service_life_end_date'}"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>
