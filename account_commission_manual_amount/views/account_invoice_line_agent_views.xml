@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="invoice_line_agent_tree" model="ir.ui.view">
+        <field name="model">account.invoice.line.agent</field>
+        <field name="inherit_id" ref="account_commission_oca.invoice_line_agent_tree" />
+        <field name="arch" type="xml">
+            <field name="amount" position="before">
+                <field name="settled" column_invisible="1" />
+                <field
+                    name="amount_manual"
+                    widget="boolean_toggle"
+                    options="{'autosave': False}"
+                    readonly="settled"
+                />
+            </field>
+            <field name="amount" position="attributes">
+                <attribute name="readonly">not amount_manual or settled</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>
